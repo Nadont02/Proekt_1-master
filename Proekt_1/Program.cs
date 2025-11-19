@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace Proekt_1
 {
@@ -6,50 +7,51 @@ namespace Proekt_1
     {
         static void Main(string[] args)
         {
-            Random rand = new Random();
-            int chislo = rand.Next(1, 101);
+            Console.WriteLine("=== Битва рыцаря с монстрами ===\n");
 
-            int popitki = 0;
-            bool ugadal = false;
+            var knight = new Knight("Елисей Цукини");
+            var monsters = new List<Monster>
+        {
+            new Monster("Гоблин"),
+            new Monster("Тролль")
+        };
 
-            while (!ugadal)
+            foreach (var monster in monsters)
             {
-                Console.Write("Введи число от 1 до 100: ");
-                string vvod = Console.ReadLine();
+                Console.WriteLine($"\n-- Новый враг: {monster.Name}! --");
 
-                try
+                while (knight.IsAlive && monster.IsAlive)
                 {
-                    int otvet = Convert.ToInt32(vvod);
-                    popitki++;
+                    Console.WriteLine("\nВыберите действие:");
+                    Console.WriteLine("1. Атаковать");
+                    Console.WriteLine("2. Использовать зелье");
+                    Console.Write("Ваш выбор: ");
 
-                    if (otvet == chislo)
-                    {
-                        ugadal = true;
-                        Console.WriteLine($"Поздравляю! Ты угадал с {popitki} попытки!");
-                    }
-                    else if (otvet < chislo)
-                    {
-                        Console.WriteLine("Больше");
-                    }
+                    string input = Console.ReadLine();
+                    Console.WriteLine();
+
+                    if (input == "1")
+                        knight.Attack(monster);
+                    else if (input == "2")
+                        knight.UsePotion();
                     else
+                        Console.WriteLine("Неверный ввод — пропуск хода!");
+
+                    if (monster.IsAlive)
+                        monster.Attack(knight);
+
+                    if (!knight.IsAlive)
                     {
-                        Console.WriteLine("Меньше");
+                        Console.WriteLine("\nРыцарь пал в бою... Игра окончена.");
+                        return;
                     }
-                }
-                catch
-                {
-                    Console.WriteLine("Введите целое число!");
+
+                    if (!monster.IsAlive)
+                        Console.WriteLine($"{monster.Name} повержен!");
                 }
             }
 
-            string ocenka;
-            if (popitki == 1) ocenka = "ГЕНИЙ!";
-            else if (popitki <= 3) ocenka = "Отлично!";
-            else if (popitki <= 6) ocenka = "Хорошо!";
-            else if (popitki <= 10) ocenka = "Неплохо!";
-            else ocenka = "Попробуй ещё раз — будет лучше!";
-            Console.WriteLine($"Твоя оценка: {ocenka}");
-            Console.ReadLine(); 
+            Console.WriteLine("\nПоздравляем! Все враги убиты. Рыцарь победил!");
         }
     }
 }
